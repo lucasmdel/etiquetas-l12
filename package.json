@@ -1,0 +1,12 @@
+{
+  "name": "etiquetas-l12",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Editor web de etiquetas para a impressora térmica Orico L12",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

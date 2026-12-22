@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Editor de etiquetas para a impressora térmica Orico L12, sem conta e sem servidor.">
+  <title>Etiquetas L12</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="src/theme.css">
+  <link rel="stylesheet" href="src/vendor/fonts.css">
+  <link rel="stylesheet" href="src/editor.css">
+</head>
+<body>
+  <header>
+    <h1>Etiquetas L12 <span id="model-name"></span></h1>
+    <div class="row">
+      <button id="undo" type="button" data-icon="desfazer" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"></button>
+      <button id="redo" type="button" data-icon="refazer" title="Refazer (Ctrl+Y)" aria-label="Refazer"></button>
+      <button id="models" type="button" data-icon="modelos">Modelos</button>
+      <button id="save" type="button" data-icon="salvar" title="Salvar modelo (Ctrl+S)">Salvar</button>
+    </div>
+    <div class="row connection">
+      <span id="status" role="status" data-state="disconnected">Desconectada</span>
+      <button id="reconnect" type="button" hidden>Reconectar</button>
+      <button id="connect" type="button">Conectar</button>
+      <button id="theme" type="button" data-icon="tema"></button>
+    </div>
+  </header>
+
+  <p id="unsupported" class="notice" hidden>
+    Este navegador não oferece Web Bluetooth, então dá para editar, mas não imprimir. Use o Chrome ou o Edge.
+    No Brave, ative <code>brave://flags/#brave-web-bluetooth-api</code> e reinicie o navegador.
+  </p>
+
+  <main>
+    <nav id="tools" aria-label="Adicionar">
+      <button type="button" data-add="text" data-icon="texto">Texto</button>
+      <button type="button" data-add="image" data-icon="imagem">Imagem</button>
+      <button type="button" data-add="icon" data-icon="icone">Ícone</button>
+      <button type="button" data-add="line" data-icon="linha">Linha</button>
+      <button type="button" data-add="frame" data-icon="moldura">Moldura</button>
+      <button type="button" data-add="qr" data-icon="qr">QR code</button>
+      <button type="button" data-add="barcode" data-icon="codigo">Barras</button>
+    </nav>
+
+    <section class="center" aria-label="Etiqueta">
+      <div class="size-bar">
+        <label>Etiqueta <select id="size"></select></label>
+        <span class="row">
+          <label class="check" title="Mostra exatamente os pontos que a impressora vai queimar"><input id="real-dots" type="checkbox"> Ver pontos reais</label>
+          <button id="new" type="button">Nova</button>
+        </span>
+      </div>
+      <div id="view">
+        <div id="stage">
+          <canvas id="canvas" role="img" aria-label="Prévia da etiqueta"></canvas>
+          <div id="margins"></div>
+          <div id="overlay"></div>
+        </div>
+      </div>
+      <ul id="problems" aria-live="polite"></ul>
+
+      <div class="print-bar">
+        <div id="csv" class="csv" hidden>
+          <span id="csv-name"></span>
+          <span class="row">
+            <button id="csv-prev" type="button" data-icon="anterior" aria-label="Linha anterior"></button>
+            <span id="csv-index"></span>
+            <button id="csv-next" type="button" data-icon="proximo" aria-label="Próxima linha"></button>
+          </span>
+          <span class="row">Imprimir de <input id="csv-from" type="number" min="1" aria-label="Da linha"> a <input id="csv-to" type="number" min="1" aria-label="Até a linha"></span>
+          <button id="csv-close" type="button" data-icon="fechar" title="Remover o CSV" aria-label="Remover o CSV"></button>
+        </div>
+        <div class="row controls">
+          <label>Cópias <input id="copies" type="number" value="1" min="1" max="200" step="1" required></label>
+          <label>Densidade
+            <select id="density"><option value="0">Clara</option><option value="1">Média</option><option value="2">Escura</option></select>
+          </label>
+          <button id="csv-open" type="button">Lote por CSV</button>
+          <button id="cancel" type="button" hidden>Parar</button>
+          <button id="print" type="button" class="primary" data-icon="impressora" title="Ctrl+P ou Ctrl+Enter">Imprimir</button>
+        </div>
+        <p id="message" role="status"></p>
+      </div>
+    </section>
+
+    <aside aria-label="Propriedades">
+      <div id="inspector"></div>
+      <footer>
+        <button id="align-label" type="button" title="Leva o papel até o início da próxima etiqueta">Alinhar papel</button>
+        <a href="teste.html">Calibração</a>
+        <button id="diagnostics" type="button" class="link">Copiar diagnóstico</button>
+        <button id="help" type="button" class="link">Atalhos</button>
+      </footer>
+    </aside>
+  </main>
+
+  <input id="file-image" type="file" accept="image/*" hidden>
+  <input id="file-csv" type="file" accept=".csv,text/csv" hidden>
+  <input id="file-json" type="file" accept=".json,application/json" hidden>
+
+  <dialog id="models-dialog" aria-labelledby="models-title">
+    <form id="save-form">
+      <h2 id="models-title">Modelos</h2>
+      <div class="row">
+        <input id="model-input" type="text" maxlength="80" required placeholder="Nome desta etiqueta" aria-label="Nome do modelo">
+        <button type="submit" class="primary">Salvar atual</button>
+      </div>
+    </form>
+    <ul id="model-list"></ul>
+    <p id="model-message" role="status"></p>
+    <div class="row spread">
+      <span class="row">
+        <button id="import" type="button">Importar JSON</button>
+        <button id="export" type="button">Exportar todos</button>
+      </span>
+      <button type="button" data-close>Fechar</button>
+    </div>
+  </dialog>
+
+  <dialog id="size-dialog" aria-labelledby="size-title">
+    <form id="size-form">
+      <h2 id="size-title">Tamanho da etiqueta</h2>
+      <div class="grid">
+        <label>Largura da fita (mm)<input id="size-tape" type="number" min="5" max="15" step="0.5" required></label>
+        <label>Comprimento (mm)<input id="size-length" type="number" min="10" max="100" step="0.5" required></label>
+        <label class="wide">Posição
+          <select id="size-vertical"><option value="">Deitada</option><option value="1">Em pé</option></select>
+        </label>
+        <label class="check wide"><input id="size-save" type="checkbox"> Guardar este tamanho na lista</label>
+      </div>
+      <div id="size-saved"></div>
+      <div class="row spread">
+        <button type="button" data-close>Cancelar</button>
+        <button type="submit" class="primary">Aplicar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <h2 id="help-title">Atalhos</h2>
+    <dl>
+      <dt>Ctrl+Enter ou Ctrl+P</dt><dd>Imprimir</dd>
+      <dt>Ctrl+Z / Ctrl+Y</dt><dd>Desfazer / refazer</dd>
+      <dt>Ctrl+C / Ctrl+V</dt><dd>Copiar / colar itens, imagens ou texto</dd>
+      <dt>Ctrl+D</dt><dd>Duplicar</dd>
+      <dt>Ctrl+S</dt><dd>Salvar modelo</dd>
+      <dt>Ctrl+A / Esc</dt><dd>Selecionar tudo / nada</dd>
+      <dt>Delete</dt><dd>Excluir</dd>
+      <dt>Setas</dt><dd>Mover 1 ponto (com Shift, 1 mm)</dd>
+      <dt>Shift + clique</dt><dd>Selecionar vários</dd>
+      <dt>Shift ao arrastar</dt><dd>Mover reto, manter proporção ou girar de 15 em 15°</dd>
+      <dt>Duplo clique na alça</dt><dd>Ajustar a caixa ao tamanho do texto</dd>
+      <dt>Alt ao arrastar</dt><dd>Mover sem encaixe</dd>
+    </dl>
+    <div class="row spread"><span></span><button type="button" data-close>Fechar</button></div>
+  </dialog>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

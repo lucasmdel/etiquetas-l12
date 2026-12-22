@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Etiquetas L12 · Calibração</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="src/theme.css">
+  <link rel="stylesheet" href="src/calibration-page.css">
+  <script type="module" src="src/theme.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Calibração e teste</h1>
+      <p><a href="./">Voltar ao editor</a> · os ajustes são salvos e usados nele</p>
+    </div>
+    <div class="connection">
+      <span id="status" role="status" data-state="disconnected">Desconectada</span>
+      <button id="reconnect" type="button" hidden>Reconectar</button>
+      <button id="connect" type="button" class="primary">Conectar</button>
+    </div>
+  </header>
+
+  <p id="unsupported" class="notice" hidden>
+    Este navegador não oferece Web Bluetooth. Abra no Chrome ou no Edge.
+    No Brave, ative <code>brave://flags/#brave-web-bluetooth-api</code> e reinicie o navegador.
+  </p>
+
+  <main>
+    <section class="preview" aria-label="Prévia">
+      <canvas id="preview" role="img" aria-label="Prévia dos pontos que serão enviados"></canvas>
+      <p id="caption"></p>
+      <button id="print" type="button" class="primary big" disabled>Imprimir teste</button>
+      <button id="align" type="button" class="big" disabled>Alinhar etiqueta</button>
+      <button id="diagnose" type="button" class="big" disabled>Diagnóstico em etapas</button>
+      <p id="result" role="status"></p>
+    </section>
+
+    <form id="settings" class="settings">
+      <fieldset>
+        <legend>Teste</legend>
+        <label class="wide">Padrão
+          <select name="pattern">
+            <option value="main">Moldura, régua, setas e texto</option>
+            <option value="width">Escada de largura</option>
+          </select>
+        </label>
+        <label>Largura da etiqueta (mm)<input name="labelWidth" type="number" value="14" min="5" max="15" step="0.5" required></label>
+        <label>Comprimento (mm)<input name="labelHeight" type="number" value="30" min="15" max="100" step="0.5" required></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Ajustes</legend>
+        <label>Largura de impressão
+          <select name="headDots">
+            <option value="96">96 pontos (12 mm)</option>
+            <option value="104">104 pontos (13 mm)</option>
+            <option value="112">112 pontos (14 mm)</option>
+            <option value="120">120 pontos (15 mm)</option>
+          </select>
+        </label>
+        <label>Densidade
+          <select name="density">
+            <option value="">Manter a da impressora</option>
+            <option value="0">Clara</option>
+            <option value="1" selected>Média</option>
+            <option value="2">Escura</option>
+          </select>
+        </label>
+        <label>Deslocar para a direita (pontos)<input name="offsetX" type="number" value="0" min="-60" max="60" required></label>
+        <label>Deslocar para baixo (pontos)<input name="offsetY" type="number" value="0" min="-120" max="120" required></label>
+        <label class="check"><input name="upsideDown" type="checkbox"> Girar 180°</label>
+        <label class="check"><input name="mirrored" type="checkbox"> Espelhar</label>
+        <label>Depois de imprimir
+          <select name="feed">
+            <option value="label">Ir até a próxima etiqueta</option>
+            <option value="dots">Avançar distância fixa</option>
+            <option value="none">Não avançar</option>
+          </select>
+        </label>
+        <label>Avanço extra até a etiqueta (mm)<input name="extraFeedMm" type="number" value="0" min="0" max="30" step="0.5" required></label>
+        <label>Distância fixa (pontos)<input name="feedAmount" type="number" value="80" min="0" max="255" required></label>
+      </fieldset>
+
+      <details>
+        <summary>Comunicação</summary>
+        <p>Mexa aqui só se nada for impresso ou se a imagem sair cortada.</p>
+        <div class="grid">
+          <label>Comandos
+            <select name="profile">
+              <option value="lujiang">Lujiang (F1 03 / F1 45)</option>
+              <option value="aiyin">AiYin (FE 01 / FE 45)</option>
+            </select>
+          </label>
+          <label>Escrita Bluetooth
+            <select name="mode">
+              <option value="auto">Automática</option>
+              <option value="without">Sem resposta</option>
+              <option value="with">Com resposta</option>
+            </select>
+          </label>
+          <label>Bytes por bloco<input name="chunkSize" type="number" value="100" min="20" max="512" required></label>
+          <label>Pausa entre blocos (ms)<input name="delayMs" type="number" value="40" min="0" max="500" required></label>
+          <label>Espera após a imagem (ms)<input name="imageWaitMs" type="number" value="2000" min="0" max="10000" required></label>
+          <label class="check"><input name="adjust" type="checkbox"> Ajuste de posição (1F 11)</label>
+        </div>
+      </details>
+      <button id="restore" type="button">Restaurar padrões</button>
+    </form>
+
+    <section class="log">
+      <div class="log-head">
+        <h2>Log</h2>
+        <button id="copy" type="button">Copiar diagnóstico</button>
+      </div>
+      <pre id="log" tabindex="0" aria-label="Log da conexão"></pre>
+    </section>
+  </main>
+  <script type="module" src="src/calibration-page.js"></script>
+</body>
+</html>
