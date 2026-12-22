@@ -12,6 +12,7 @@ import { alignLabel, printLabels, readBattery } from './printing.js';
 import { QUERIES } from './protocol.js';
 import { prepareAssets, renderDocument, renderPreview, textBoxSize } from './render.js';
 import { Stage } from './stage.js';
+import { TEMPLATES } from './templates.js';
 import { deleteModel, getValue, listModels, prefs, saveModel, setValue } from './storage.js';
 import { Store } from './store.js';
 import { nextTheme, themeName } from './theme.js';
@@ -26,7 +27,7 @@ const logs = [];
 const CLIPBOARD_TYPE = 'application/x-etiquetas-l12';
 const RETRY_HINT = 'Desligue e ligue a impressora, feche o LuckJingle no celular e tente de novo.';
 let csv = null; // { name, fields, records, index }
-let model = null; // { id, name } do modelo aberto
+let model = null; // { id, name } do modelo aberto; id null = modelo pronto, ainda sem cópia salva
 let busy = false;
 let battery = null;
 let abort = null;
@@ -406,17 +407,18 @@ const fileName = (name) => `${name.normalize('NFD').replace(/[^\w\s-]/g, '').tri
 async function showModels() {
   const models = await listModels();
   $('export').disabled = !models.length;
-  $('model-list').replaceChildren(...models.map((item) => {
+  $('model-list').replaceChildren(...[...TEMPLATES, ...models].map((item) => {
+    const builtIn = !item.id;
     const thumb = h('canvas');
     prepareAssets(item.doc).then(() => {
       const { bitmap } = renderDocument(item.doc, { headDots });
       Object.assign(thumb, { width: bitmap.width, height: bitmap.height });
       thumb.getContext('2d').putImageData(new ImageData(bitmapToRgba(bitmap), bitmap.width, bitmap.height), 0, 0);
     });
-    return h('li', {}, thumb, h('span', { className: 'name' }, item.name, h('small', {}, sizeName(item.doc))),
+    return h('li', {}, thumb, h('span', { className: 'name' }, item.name, h('small', {}, `${sizeName(item.doc)}${builtIn ? ' · modelo pronto' : ''}`)),
       h('button', { type: 'button', onclick: () => openModel(item) }, 'Abrir'),
       h('button', { type: 'button', onclick: () => download(fileName(item.name), exportModels([item])) }, 'Exportar'),
-      h('button', {
+      !builtIn && h('button', {
         type: 'button', title: 'Excluir', 'aria-label': `Excluir ${item.name}`, onclick: async () => {
           if (!confirm(`Excluir o modelo "${item.name}"? Não dá para desfazer.`)) return;
           await deleteModel(item.id);
@@ -426,11 +428,11 @@ async function showModels() {
         },
       }, iconSvg(UI_ICONS.excluir)));
   }));
-  if (!models.length) $('model-list').append(h('li', { className: 'hint' }, 'Nenhum modelo salvo ainda.'));
+  if (!models.length) $('model-list').append(h('li', { className: 'hint' }, 'Os modelos que você salvar aparecem aqui.'));
 }
 
 function openModel(item) {
-  model = { id: item.id, name: item.name };
+  model = { id: item.id ?? null, name: item.name };
   store.replace(sanitizeDocument(item.doc));
   $('models-dialog').close();
   message(`Modelo "${item.name}" aberto.`);
@@ -447,7 +449,7 @@ async function openModels() {
 async function save(name) {
   const existing = (await listModels()).find((m) => m.name === name);
   if (existing && existing.id !== model?.id && !confirm(`Já existe um modelo "${name}". Substituir?`)) return false;
-  const id = existing?.id ?? (model?.name === name ? model.id : crypto.randomUUID());
+  const id = existing?.id ?? ((model?.name === name && model.id) || crypto.randomUUID());
   await saveModel({ id, name, doc: store.doc });
   model = { id, name };
   saveDraft();

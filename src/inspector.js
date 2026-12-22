@@ -21,7 +21,7 @@ export function h(tag, props = {}, ...children) {
     else if (key in node) node[key] = value;
     else node.setAttribute(key, value);
   }
-  node.append(...children);
+  node.append(...children.filter((child) => child !== false));
   return node;
 }
 

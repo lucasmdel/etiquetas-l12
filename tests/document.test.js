@@ -4,6 +4,7 @@ import {
   createDocument, createElement, createStarter, exportModels, FONTS, importModels, labelDots, placeNew, printableArea, resizeDocument, sanitizeDocument,
 } from '../src/document.js';
 import { bounds } from '../src/geometry.js';
+import { TEMPLATES } from '../src/templates.js';
 
 test('14 x 30 mm deitada e em pé, com 1 mm sem impressão de cada lado', () => {
   const doc = createDocument();
@@ -44,6 +45,15 @@ test('valores inválidos são corrigidos ou descartados', () => {
   assert.equal(doc.elements[0].align, 'center');
   assert.ok(!('extra' in doc.elements[0]));
   assert.equal(doc.elements[1].rotation, 0);
+});
+
+test('modelos prontos são válidos e abrem sem alteração', () => {
+  assert.ok(TEMPLATES.length > 0);
+  for (const { name, doc } of TEMPLATES) {
+    const opened = sanitizeDocument(doc);
+    assert.ok(name);
+    assert.deepEqual({ ...opened, elements: opened.elements.map(({ id, ...el }) => el) }, doc);
+  }
 });
 
 test('fontes em ordem alfabética', () => {

@@ -34,7 +34,9 @@ Ao trocar o rolo, use **Alinhar papel**. Se a impressão sair deslocada, ajuste 
 
 **Lote por CSV:** a primeira linha tem os nomes das colunas. Use `{{nome}}` em textos, QR codes e códigos de barras. Aceita vírgula, ponto e vírgula ou tabulação.
 
-Modelos, rascunho e calibração ficam só neste navegador e valem para um endereço: o site publicado e o localhost não compartilham dados. Leve os modelos de um para outro com a exportação em JSON.
+Os modelos prontos (`src/templates.js`) vêm com o site e aparecem em qualquer dispositivo. Ao salvar, você cria a sua cópia.
+
+Seus modelos, rascunho e calibração ficam só neste navegador e valem para um endereço: o site publicado e o localhost não compartilham dados. Leve os modelos de um para outro com a exportação em JSON.
 
 ## Testes
 
@@ -50,7 +52,7 @@ Cobrem conversão de imagem, comandos, envio (com impressora simulada), códigos
 |---|---|
 | Protocolo e Bluetooth | `protocol.js`, `bluetooth.js`, `printing.js`, `calibration.js` |
 | Imagem | `bitmap.js`, `render.js`, `text-layout.js`, `codes.js` |
-| Documento | `document.js`, `store.js`, `geometry.js`, `csv.js`, `storage.js` |
+| Documento | `document.js`, `templates.js`, `store.js`, `geometry.js`, `csv.js`, `storage.js` |
 | Editor | `main.js`, `stage.js`, `inspector.js`, `theme.js` |
 | Calibração (`teste.html`) | `calibration-page.js`, `patterns.js`, `diagnostics.js` |
 

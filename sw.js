@@ -7,6 +7,7 @@ const FILES = [
   'src/main.js', 'src/calibration-page.js', 'src/bitmap.js', 'src/bluetooth.js', 'src/calibration.js', 'src/codes.js',
   'src/csv.js', 'src/diagnostics.js', 'src/document.js', 'src/geometry.js', 'src/inspector.js', 'src/patterns.js',
   'src/printing.js', 'src/protocol.js', 'src/render.js', 'src/stage.js', 'src/storage.js', 'src/store.js', 'src/text-layout.js',
+  'src/templates.js',
   'src/vendor/lucide.js', 'src/vendor/qrcode.js', 'src/vendor/fonts.css',
   'src/vendor/fonts/bebas-neue-400.woff2',
   'src/vendor/fonts/montserrat-400.woff2',
