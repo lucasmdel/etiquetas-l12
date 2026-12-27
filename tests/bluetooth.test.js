@@ -1,7 +1,7 @@
 // Impressora simulada: cobre conexão, blocos, respostas e queda. Não prova nada sobre a L12 real.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PrinterConnection } from '../src/bluetooth.js';
+import { explainConnectionError, PrinterConnection } from '../src/bluetooth.js';
 
 const uuid = (id) => `0000${id}-0000-1000-8000-00805f9b34fb`;
 
@@ -122,4 +122,17 @@ test('sem novos créditos, para com erro claro; queda interrompe a espera', asyn
 
 test('dispositivo sem canal conhecido gera erro claro', async () => {
   await assert.rejects(open(fakeDevice({ serviceId: '180f' })), /nenhum canal de impressão/);
+});
+
+test('erros de conexão mostram a causa certa, sem culpar o Bluetooth desligado', () => {
+  const err = (name, message) => Object.assign(new Error(message), { name });
+  const blocked = err('NotFoundError', 'Web Bluetooth API globally disabled.');
+  assert.match(explainConnectionError(blocked, { available: false, android: true }), /brave:\/\/flags/);
+  const cancelled = err('NotFoundError', 'User cancelled the requestDevice() chooser.');
+  assert.equal(explainConnectionError(cancelled, { available: false, android: true }), null);
+  const adapter = err('NotFoundError', 'Bluetooth adapter not available.');
+  assert.match(explainConnectionError(adapter, { available: false, android: true }), /Dispositivos por perto.*adapter not available/);
+  assert.doesNotMatch(explainConnectionError(adapter, { available: false, android: true }), /computador/);
+  assert.match(explainConnectionError(adapter, { available: false }), /computador/);
+  assert.match(explainConnectionError(err('NetworkError', 'Connection failed'), { android: true }), /outro aparelho/);
 });

@@ -1,6 +1,6 @@
 // Liga as peças do editor: barra, conexão, impressão, modelos, CSV e atalhos.
 import { bitmapToRgba } from './bitmap.js';
-import { PrinterConnection } from './bluetooth.js';
+import { explainConnection, PrinterConnection } from './bluetooth.js';
 import { loadCalibration } from './calibration.js';
 import { decodeCsv, parseCsv } from './csv.js';
 import {
@@ -218,15 +218,6 @@ function updateControls() {
   fillSizes();
 }
 
-/** Troca erros do navegador por orientação. null = a pessoa só cancelou. */
-async function explain(error) {
-  const available = await navigator.bluetooth?.getAvailability?.().catch(() => true);
-  if (available === false) return 'O Bluetooth do computador está desligado. Ligue e tente de novo.';
-  if (/globally disabled/i.test(error.message)) return 'O Bluetooth está bloqueado no navegador. No Brave, ative brave://flags/#brave-web-bluetooth-api.';
-  if (error.name === 'NotFoundError') return null;
-  return `Não conectou. ${RETRY_HINT}`;
-}
-
 async function connect({ choose = !printer.device } = {}) {
   message('Procurando a impressora…');
   try {
@@ -238,7 +229,7 @@ async function connect({ choose = !printer.device } = {}) {
     return true;
   } catch (error) {
     log(`Conexão: ${error.name}: ${error.message}`);
-    const text = await explain(error);
+    const text = await explainConnection(error);
     message(text ?? 'Nenhuma impressora foi escolhida.', text ? 'error' : '');
     return false;
   }

@@ -28,6 +28,34 @@ function readValue({ target: { value } }) {
   return new Uint8Array(value.buffer, value.byteOffset, value.byteLength).slice();
 }
 
+/**
+ * Troca erros do navegador por orientação. null = a pessoa só cancelou.
+ * available vem de getAvailability(): false também significa bloqueio ou falta de permissão,
+ * não só Bluetooth desligado. Por isso o erro em si é analisado primeiro.
+ */
+export function explainConnectionError(error, { available = true, android = false, brave = false } = {}) {
+  const text = error.message ?? '';
+  if (/globally disabled/i.test(text) || (brave && available === false)) {
+    return 'O Brave está bloqueando o Bluetooth. Abra brave://flags/#brave-web-bluetooth-api, escolha Enabled e reinicie o Brave. Se a opção não existir, use o Chrome.';
+  }
+  if (error.name === 'NotFoundError' && /cancel/i.test(text)) return null;
+  if (/permission/i.test(text) || available === false) {
+    return android
+      ? `O navegador não conseguiu usar o Bluetooth. Confira se ele está ligado e, em Configurações > Apps > (seu navegador) > Permissões, permita "Dispositivos por perto" e "Local". Detalhe: ${text}`
+      : `O navegador não conseguiu usar o Bluetooth. Confira se ele está ligado no computador e permitido para este site. Detalhe: ${text}`;
+  }
+  if (error.name === 'NotFoundError') return null;
+  return 'Não conectou. Desligue e ligue a impressora, confira se ela não está conectada a outro aparelho ou ao LuckJingle e tente de novo.';
+}
+
+export async function explainConnection(error) {
+  return explainConnectionError(error, {
+    available: await navigator.bluetooth?.getAvailability?.().catch(() => true),
+    android: /android/i.test(navigator.userAgent),
+    brave: Boolean(navigator.brave),
+  });
+}
+
 /** Eventos: 'log' ({ text, kind }) e 'state' ('disconnected' | 'connecting' | 'connected'). */
 export class PrinterConnection extends EventTarget {
   device = null;

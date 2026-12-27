@@ -19,6 +19,8 @@ Abra <http://localhost:8012>:
 - **Chrome e Edge:** funciona direto.
 - **Brave:** ative `brave://flags/#brave-web-bluetooth-api` e reinicie o navegador.
 
+- **Android:** use o Chrome ou o Brave (com a opção acima), com a permissão "Dispositivos por perto". A impressora aceita um aparelho por vez: desconecte-a do computador antes.
+
 Firefox e Safari não têm Web Bluetooth: dá para editar, mas não imprimir.
 
 Depois da primeira visita, o editor abre mesmo sem internet e sem o `npm start`. Para usar como aplicativo, escolha **Instalar** na barra de endereço.

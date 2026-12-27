@@ -1,6 +1,6 @@
 // Interface da página de calibração e teste.
 import { applyCalibration, bitmapToRgba, packBits, rgbaToBitmap } from './bitmap.js';
-import { PrinterConnection } from './bluetooth.js';
+import { explainConnection, PrinterConnection } from './bluetooth.js';
 import { CALIBRATION_KEY, parseSettings, readSaved } from './calibration.js';
 import { diagnosticStages } from './diagnostics.js';
 import { alignLabel, readBattery, sendJob, waitIdle } from './printing.js';
@@ -122,11 +122,12 @@ async function connect({ choose }) {
     log('Conectada.');
     await identify();
   } catch (error) {
-    if (error.name === 'NotFoundError') {
+    const text = await explainConnection(error);
+    if (!text) {
       log(`Nenhum dispositivo escolhido (${error.message}).`);
     } else {
       log(`Não foi possível conectar: ${error.message}`, 'error');
-      showResult('Não conectou. Desligue e ligue a impressora, confira se o LuckJingle está fechado no celular e tente de novo.', 'error');
+      showResult(text, 'error');
     }
   } finally {
     busy = false;
