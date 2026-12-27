@@ -6,6 +6,7 @@ export const CALIBRATION_KEY = 'l12.teste.2';
 const DEFAULTS = {
   headDots: 96, offsetX: 0, offsetY: 0, upsideDown: false, mirrored: false, feed: 'label', feedAmount: 80, extraFeedMm: 0,
   profile: 'lujiang', mode: 'auto', chunkSize: 100, delayMs: 40, imageWaitMs: 2000, adjust: false,
+  pace: 'fast', // 'fast' | 'safe': ritmo das etiquetas no editor
 };
 
 /** Converte os textos do formulário para os tipos certos. */

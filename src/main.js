@@ -25,7 +25,7 @@ const printer = new PrinterConnection();
 const store = new Store(createStarter(prefs.get('tamanho', {})));
 const logs = [];
 const CLIPBOARD_TYPE = 'application/x-etiquetas-l12';
-const VERSION = '2026-12-27.3'; // aparece no rodapé e no diagnóstico
+const VERSION = '2026-12-27.4'; // aparece no rodapé e no diagnóstico
 const RETRY_HINT = 'Desligue e ligue a impressora, feche o LuckJingle no celular e tente de novo.';
 let csv = null; // { name, fields, records, index }
 let model = null; // { id, name } do modelo aberto; id null = modelo pronto, ainda sem cópia salva
