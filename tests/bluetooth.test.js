@@ -132,7 +132,7 @@ test('erros de conexão mostram a causa certa, sem culpar o Bluetooth desligado'
   assert.equal(explainConnectionError(cancelled, { available: false, android: true }), null);
   const adapter = err('NotFoundError', 'Bluetooth adapter not available.');
   assert.match(explainConnectionError(adapter, { available: false, android: true }), /Dispositivos por perto.*adapter not available/);
-  assert.doesNotMatch(explainConnectionError(adapter, { available: false, android: true }), /computador/);
-  assert.match(explainConnectionError(adapter, { available: false }), /computador/);
+  const site = err('NotFoundError', 'User or their enterprise policy has disabled Web Bluetooth.');
+  assert.match(explainConnectionError(site, { available: false, android: true }), /bloqueado para este site/);
   assert.match(explainConnectionError(err('NetworkError', 'Connection failed'), { android: true }), /outro aparelho/);
 });

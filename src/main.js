@@ -25,6 +25,7 @@ const printer = new PrinterConnection();
 const store = new Store(createStarter(prefs.get('tamanho', {})));
 const logs = [];
 const CLIPBOARD_TYPE = 'application/x-etiquetas-l12';
+const VERSION = '2026-12-27.2'; // aparece no rodapé e no diagnóstico
 const RETRY_HINT = 'Desligue e ligue a impressora, feche o LuckJingle no celular e tente de novo.';
 let csv = null; // { name, fields, records, index }
 let model = null; // { id, name } do modelo aberto; id null = modelo pronto, ainda sem cópia salva
@@ -588,7 +589,7 @@ const labelTheme = (name) => { $('theme').title = name; $('theme').setAttribute(
 labelTheme(themeName());
 $('theme').addEventListener('click', () => labelTheme(nextTheme()));
 $('diagnostics').addEventListener('click', async () => {
-  const text = [`Navegador: ${navigator.userAgent}`, `Calibração: ${JSON.stringify(calibration)}`, '', ...logs].join('\n');
+  const text = [`Versão: ${VERSION}`, `Navegador: ${navigator.userAgent}`, `Calibração: ${JSON.stringify(calibration)}`, '', ...logs].join('\n');
   try {
     await navigator.clipboard.writeText(text);
     message('Diagnóstico copiado.');
@@ -597,6 +598,7 @@ $('diagnostics').addEventListener('click', async () => {
   }
 });
 
+$('version').textContent = `Versão ${VERSION}`;
 $('unsupported').hidden = PrinterConnection.supported;
 try {
   const draft = await getValue('rascunho');

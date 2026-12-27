@@ -39,10 +39,12 @@ export function explainConnectionError(error, { available = true, android = fals
     return 'O Brave está bloqueando o Bluetooth. Abra brave://flags/#brave-web-bluetooth-api, escolha Enabled e reinicie o Brave. Se a opção não existir, use o Chrome.';
   }
   if (error.name === 'NotFoundError' && /cancel/i.test(text)) return null;
+  if (/has disabled web bluetooth|has been blocked/i.test(text)) {
+    return 'O Bluetooth está bloqueado para este site no navegador. Libere em Configurações do navegador > Configurações do site > Dispositivos Bluetooth e recarregue a página.';
+  }
   if (/permission/i.test(text) || available === false) {
-    return android
-      ? `O navegador não conseguiu usar o Bluetooth. Confira se ele está ligado e, em Configurações > Apps > (seu navegador) > Permissões, permita "Dispositivos por perto" e "Local". Detalhe: ${text}`
-      : `O navegador não conseguiu usar o Bluetooth. Confira se ele está ligado no computador e permitido para este site. Detalhe: ${text}`;
+    const where = android ? ' e se o navegador tem a permissão "Dispositivos por perto" nas configurações do Android' : ' e permitido para este site';
+    return `O navegador não conseguiu usar o Bluetooth. Confira se ele está ligado neste aparelho${where}. Detalhe: ${text}`;
   }
   if (error.name === 'NotFoundError') return null;
   return 'Não conectou. Desligue e ligue a impressora, confira se ela não está conectada a outro aparelho ou ao LuckJingle e tente de novo.';
