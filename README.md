@@ -32,6 +32,8 @@ Depois da primeira visita, o editor abre mesmo sem internet e sem o `npm start`.
 
 A prévia usa a resolução da tela. Marque **Ver pontos reais** para conferir exatamente o que a impressora queima (203 dpi).
 
+Para várias iguais, defina **Cópias** antes de imprimir (até 200). **Parar** interrompe depois da etiqueta atual.
+
 Ao trocar o rolo, use **Alinhar papel**. Se a impressão sair deslocada, ajuste em **Calibração**; os valores valem para o editor.
 
 **Lote por CSV:** a primeira linha tem os nomes das colunas. Use `{{nome}}` em textos, QR codes e códigos de barras. Aceita vírgula, ponto e vírgula ou tabulação.

@@ -25,7 +25,7 @@ const printer = new PrinterConnection();
 const store = new Store(createStarter(prefs.get('tamanho', {})));
 const logs = [];
 const CLIPBOARD_TYPE = 'application/x-etiquetas-l12';
-const VERSION = '2026-12-27.2'; // aparece no rodapé e no diagnóstico
+const VERSION = '2026-12-27.3'; // aparece no rodapé e no diagnóstico
 const RETRY_HINT = 'Desligue e ligue a impressora, feche o LuckJingle no celular e tente de novo.';
 let csv = null; // { name, fields, records, index }
 let model = null; // { id, name } do modelo aberto; id null = modelo pronto, ainda sem cópia salva
@@ -269,6 +269,36 @@ $('align-label').addEventListener('click', () => exclusive(async () => {
 }));
 
 // ── Impressão ────────────────────────────────────────────────────────
+/** O botão diz quantas etiquetas vão sair (cópias × linhas do CSV). */
+function updateCount() {
+  const copies = $('copies').checkValidity() ? Number($('copies').value) : 0;
+  let rows = 1;
+  try {
+    rows = selectedRecords().length;
+  } catch { /* intervalo do CSV ainda incompleto: o erro aparece ao imprimir */ }
+  const total = copies * rows;
+  $('print-label').textContent = total > 1 ? `Imprimir ${total} etiquetas` : 'Imprimir';
+  $('copies-less').disabled = copies === 1;
+  $('copies-more').disabled = copies === 200;
+}
+
+function stepCopies(delta) {
+  $('copies').value = Math.min(200, Math.max(1, (Math.trunc(Number($('copies').value)) || 1) + delta));
+  updateCount();
+}
+$('copies-less').addEventListener('click', () => stepCopies(-1));
+$('copies-more').addEventListener('click', () => stepCopies(1));
+for (const id of ['copies', 'csv-from', 'csv-to']) $(id).addEventListener('input', updateCount);
+
+/** Mantém a tela acesa: no celular, a tela apagada pode derrubar o Bluetooth no meio do lote. */
+async function keepScreenOn() {
+  try {
+    return await navigator.wakeLock?.request('screen');
+  } catch {
+    return null; // sem suporte ou economia de bateria: imprime mesmo assim
+  }
+}
+
 function selectedRecords() {
   if (!csv) return [{ record: null, line: null }];
   const from = Number($('csv-from').value);
@@ -319,6 +349,7 @@ const print = () => exclusive(async () => {
   const settings = { ...calibration, density: Number($('density').value) };
   if (labels.length > 1) abort = new AbortController();
   updateControls();
+  const screenLock = labels.length > 1 ? await keepScreenOn() : null;
   const plural = (n) => `${n} ${n === 1 ? 'etiqueta' : 'etiquetas'}`;
   try {
     const printed = await printLabels(printer, labels, settings, {
@@ -332,6 +363,8 @@ const print = () => exclusive(async () => {
     const where = labels.length > 1 ? ` Terminaram ${error.printed ?? 0} de ${labels.length}${lines[error.printed] ? `; continue da linha ${lines[error.printed]}` : ''}.` : '';
     const hint = /avisou/.test(error.message) ? 'Resolva e tente de novo.' : RETRY_HINT;
     message(`A impressão falhou: ${error.message}.${where} ${hint}`, 'error');
+  } finally {
+    screenLock?.release().catch(() => {});
   }
 });
 
@@ -367,6 +400,7 @@ async function loadCsv(file) {
     $(id).value = value;
   }
   showRecord(0);
+  updateCount();
   inspector.render(true);
   message(`Campos disponíveis: ${csv.fields.map((f) => `{{${f}}}`).join(', ')}. Selecione um texto ou código para inserir.`);
 }
@@ -377,6 +411,7 @@ $('csv-next').addEventListener('click', () => showRecord(csv.index + 1));
 $('csv-close').addEventListener('click', () => {
   csv = null;
   $('csv').hidden = true;
+  updateCount();
   message('');
   render();
   inspector.render(true);
@@ -598,6 +633,7 @@ $('diagnostics').addEventListener('click', async () => {
   }
 });
 
+updateCount();
 $('version').textContent = `Versão ${VERSION}`;
 $('unsupported').hidden = PrinterConnection.supported;
 try {

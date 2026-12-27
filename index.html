@@ -74,13 +74,18 @@
           <button id="csv-close" type="button" data-icon="fechar" title="Remover o CSV" aria-label="Remover o CSV"></button>
         </div>
         <div class="row controls">
-          <label>Cópias <input id="copies" type="number" value="1" min="1" max="200" step="1" required></label>
+          <span class="stepper" role="group" aria-label="Cópias">
+            <label for="copies">Cópias</label>
+            <button id="copies-less" type="button" aria-label="Menos uma cópia">−</button>
+            <input id="copies" type="number" inputmode="numeric" value="1" min="1" max="200" step="1" required>
+            <button id="copies-more" type="button" aria-label="Mais uma cópia">+</button>
+          </span>
           <label>Densidade
             <select id="density"><option value="0">Clara</option><option value="1">Média</option><option value="2">Escura</option></select>
           </label>
           <button id="csv-open" type="button">Lote por CSV</button>
           <button id="cancel" type="button" hidden>Parar</button>
-          <button id="print" type="button" class="primary" data-icon="impressora" title="Ctrl+P ou Ctrl+Enter">Imprimir</button>
+          <button id="print" type="button" class="primary" data-icon="impressora" title="Ctrl+P ou Ctrl+Enter"><span id="print-label">Imprimir</span></button>
         </div>
         <p id="message" role="status"></p>
       </div>
